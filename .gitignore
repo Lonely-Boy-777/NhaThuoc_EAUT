@@ -1,0 +1,35 @@
+# Visual Studio/.NET
+## Ignore all files in the obj folder
+[Oo]bj/
+
+## Ignore all files in the bin folder
+[Bb]in/
+
+## Ignore all files in the .vs folder
+.vs/
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bld/
+
+# NuGet packages
+packages/
+*.nupkg
+*~
+
+# Secrets
+secrets.json
+appsettings.Development.json
+
+# Other
+*.log

@@ -14,7 +14,15 @@ namespace BTL_Nhom7_CNPM.DAO
             List<SanPham> listSP = new List<SanPham>();
             using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                string query = "SELECT * FROM SanPham";
+                // Cập nhật câu query để lấy thêm PhanLoai và DonViTinh
+                string query = @"
+            SELECT 
+                sp.MaSP, sp.TenSP, sp.GiaBan, sp.PhanLoai, sp.DonViTinh,
+                ISNULL(SUM(tktl.SoLuongTon), 0) AS SoLuongTonKho
+            FROM SanPham sp
+            LEFT JOIN TonKhoTheoLo tktl ON sp.MaSP = tktl.MaSP
+            GROUP BY sp.MaSP, sp.TenSP, sp.GiaBan, sp.PhanLoai, sp.DonViTinh";
+
                 SqlCommand cmd = new SqlCommand(query, conn);
                 SqlDataReader reader = cmd.ExecuteReader();
                 while (reader.Read())
@@ -24,13 +32,29 @@ namespace BTL_Nhom7_CNPM.DAO
                         MaSP = reader["MaSP"].ToString(),
                         TenSP = reader["TenSP"].ToString(),
                         GiaBan = Convert.ToDecimal(reader["GiaBan"]),
+                        PhanLoai = reader["PhanLoai"].ToString(),       // Lấy dữ liệu mới
+                        DonViTinh = reader["DonViTinh"].ToString(),     // Lấy dữ liệu mới
                         SoLuongTonKho = Convert.ToInt32(reader["SoLuongTonKho"])
                     });
                 }
             }
             return listSP;
         }
-
+        public static bool IsThuocKeDon(string maSP)
+        {
+            using (SqlConnection conn = ConnectDatabase.GetConnection())
+            {
+                string query = "SELECT PhanLoai FROM SanPham WHERE MaSP = @MaSP";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@MaSP", maSP);
+                var result = cmd.ExecuteScalar();
+                if (result != null && result.ToString() == "Thuốc kê đơn")
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         public static bool IsMaSPExists(string maSP)
         {
             using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -47,12 +71,14 @@ namespace BTL_Nhom7_CNPM.DAO
         {
             using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                string query = "INSERT INTO SanPham (MaSP, TenSP, GiaBan, SoLuongTonKho) VALUES (@MaSP, @TenSP, @GiaBan, @SoLuongTonKho)";
+                // Cập nhật câu query INSERT
+                string query = "INSERT INTO SanPham (MaSP, TenSP, GiaBan, PhanLoai, DonViTinh) VALUES (@MaSP, @TenSP, @GiaBan, @PhanLoai, @DonViTinh)";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@MaSP", sp.MaSP);
                 cmd.Parameters.AddWithValue("@TenSP", sp.TenSP);
                 cmd.Parameters.AddWithValue("@GiaBan", sp.GiaBan);
-                cmd.Parameters.AddWithValue("@SoLuongTonKho", sp.SoLuongTonKho);
+                cmd.Parameters.AddWithValue("@PhanLoai", sp.PhanLoai);
+                cmd.Parameters.AddWithValue("@DonViTinh", sp.DonViTinh);
                 cmd.ExecuteNonQuery();
             }
         }
@@ -61,12 +87,14 @@ namespace BTL_Nhom7_CNPM.DAO
         {
             using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                string query = "UPDATE SanPham SET TenSP = @TenSP, GiaBan = @GiaBan, SoLuongTonKho = @SoLuongTonKho WHERE MaSP = @MaSP";
+                // Cập nhật câu query UPDATE
+                string query = "UPDATE SanPham SET TenSP = @TenSP, GiaBan = @GiaBan, PhanLoai = @PhanLoai, DonViTinh = @DonViTinh WHERE MaSP = @MaSP";
                 SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@MaSP", sp.MaSP);
                 cmd.Parameters.AddWithValue("@TenSP", sp.TenSP);
                 cmd.Parameters.AddWithValue("@GiaBan", sp.GiaBan);
-                cmd.Parameters.AddWithValue("@SoLuongTonKho", sp.SoLuongTonKho);
+                cmd.Parameters.AddWithValue("@PhanLoai", sp.PhanLoai);
+                cmd.Parameters.AddWithValue("@DonViTinh", sp.DonViTinh);
                 cmd.ExecuteNonQuery();
             }
         }
@@ -144,6 +172,29 @@ namespace BTL_Nhom7_CNPM.DAO
                     MessageBox.Show("Lỗi khi xóa sản phẩm: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+        public static List<string> GetDistinctDonViTinh()
+        {
+            var list = new List<string>();
+            using (SqlConnection conn = ConnectDatabase.GetConnection())
+            {
+                string query = "SELECT DISTINCT DonViTinh FROM SanPham WHERE DonViTinh IS NOT NULL AND DonViTinh <> '' ORDER BY DonViTinh";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                try
+                {
+                    SqlDataReader reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        list.Add(reader["DonViTinh"].ToString());
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Có thể log lỗi ở đây
+                    Console.WriteLine("Lỗi khi lấy danh sách đơn vị tính: " + ex.Message);
+                }
+            }
+            return list;
         }
         public static string GenerateMaSP()
         {

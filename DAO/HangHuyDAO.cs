@@ -8,144 +8,154 @@ namespace BTL_Nhom7_CNPM.DAO
 {
     internal class HangHuyDAO
     {
-        // Thêm hàng hủy
+
         public static bool ThemHangHuy(HangHuy hangHuy)
         {
-            try
+            using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                using (SqlConnection connection = ConnectDatabase.GetConnection())
+                if (conn == null) throw new Exception("Không thể kết nối đến cơ sở dữ liệu.");
+
+                SqlTransaction transaction = conn.BeginTransaction();
+                try
                 {
-                    if (connection == null) return false;
+                    string queryInsert = "INSERT INTO HangHuy (MaHangHuy, MaSP, MaCTNK, SLHuy, NgayHuy, LyDoHuy) VALUES (@MaHangHuy, @MaSP, @MaCTNK, @SLHuy, @NgayHuy, @LyDoHuy)";
+                    using (SqlCommand cmdInsert = new SqlCommand(queryInsert, conn, transaction))
+                    {
+                        cmdInsert.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
+                        cmdInsert.Parameters.AddWithValue("@MaSP", hangHuy.MaSP);
+                        cmdInsert.Parameters.AddWithValue("@MaCTNK", hangHuy.MaCTNK);
+                        cmdInsert.Parameters.AddWithValue("@SLHuy", hangHuy.SLHuy);
+                        cmdInsert.Parameters.AddWithValue("@NgayHuy", hangHuy.NgayHuy);
+                        cmdInsert.Parameters.AddWithValue("@LyDoHuy", hangHuy.LyDoHuy);
+                        cmdInsert.ExecuteNonQuery();
+                    }
 
-                    string query = "INSERT INTO HangHuy (MaHangHuy, MaSP, MaCTNK, SLHuy, NgayHuy, LyDoHuy) VALUES (@MaHangHuy, @MaSP, @MaCTNK, @SLHuy, @NgayHuy, @LyDoHuy)";
-                    SqlCommand cmd = new SqlCommand(query, connection);
-                    cmd.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
-                    cmd.Parameters.AddWithValue("@MaSP", hangHuy.MaSP);
-                    cmd.Parameters.AddWithValue("@MaCTNK", hangHuy.MaCTNK);
-                    cmd.Parameters.AddWithValue("@SLHuy", hangHuy.SLHuy);
-                    cmd.Parameters.AddWithValue("@NgayHuy", hangHuy.NgayHuy);
-                    cmd.Parameters.AddWithValue("@LyDoHuy", hangHuy.LyDoHuy);
+                    string queryUpdate = "UPDATE TonKhoTheoLo SET SoLuongTon = SoLuongTon - @SLHuy WHERE MaCTNK = @MaCTNK";
+                    using (SqlCommand cmdUpdate = new SqlCommand(queryUpdate, conn, transaction))
+                    {
+                        cmdUpdate.Parameters.AddWithValue("@SLHuy", hangHuy.SLHuy);
+                        cmdUpdate.Parameters.AddWithValue("@MaCTNK", hangHuy.MaCTNK);
+                        cmdUpdate.ExecuteNonQuery();
+                    }
 
-                    return cmd.ExecuteNonQuery() > 0;
+                    transaction.Commit();
+                    return true;
+                }
+                catch (Exception)
+                {
+                    transaction.Rollback();
+                    throw; // Ném lại lỗi để form có thể hiển thị
                 }
             }
-            catch (SqlException ex)
-            {
-                // Log hoặc thông báo lỗi SQL
-                Console.WriteLine($"Lỗi SQL khi thêm hàng hủy: {ex.Message}");
-                return false;
-            }
-            catch (Exception ex)
-            {
-                // Log hoặc thông báo lỗi chung
-                Console.WriteLine($"Lỗi khi thêm hàng hủy: {ex.Message}");
-                return false;
-            }
         }
-
-        // Sửa hàng hủy
         public static bool SuaHangHuy(HangHuy hangHuy)
         {
-            try
+            using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                using (SqlConnection connection = ConnectDatabase.GetConnection())
+                if (conn == null) throw new Exception("Không thể kết nối đến cơ sở dữ liệu.");
+
+                SqlTransaction transaction = conn.BeginTransaction();
+                try
                 {
-                    if (connection == null) return false;
-
-                    // Lấy thông tin hàng hủy cũ
-                    string selectQuery = "SELECT MaSP, SLHuy FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
-                    SqlCommand selectCmd = new SqlCommand(selectQuery, connection);
-                    selectCmd.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
-
-                    SqlDataReader reader = selectCmd.ExecuteReader();
-                    if (!reader.Read()) return false; // Không tìm thấy bản ghi
-                    string maSPCu = reader["MaSP"].ToString();
-                    int slHuyCu = int.Parse(reader["SLHuy"].ToString());
-                    reader.Close();
-
-                    // Tính sự chênh lệch số lượng
-                    int thayDoiSoLuong = hangHuy.SLHuy - slHuyCu;
-
-                    // Kiểm tra nếu thay đổi số lượng không làm tồn kho âm
-                    if (thayDoiSoLuong > 0 && !KiemTraSoLuongSanPham(hangHuy.MaSP, thayDoiSoLuong))
+                    // Bước 1: Lấy số lượng hủy cũ từ DB để tính chênh lệch
+                    int slHuyCu = 0;
+                    string selectQuery = "SELECT SLHuy FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
+                    using (SqlCommand selectCmd = new SqlCommand(selectQuery, conn, transaction))
                     {
-                        return false; // Không đủ hàng trong kho để giảm
+                        selectCmd.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
+                        var result = selectCmd.ExecuteScalar();
+                        if (result != null)
+                        {
+                            slHuyCu = (int)result;
+                        }
                     }
 
-                    // Cập nhật số lượng tồn kho cho sản phẩm
-                    if (!CapNhatSoLuongSanPham(hangHuy.MaSP, -thayDoiSoLuong)) return false;
+                    int chenhLech = hangHuy.SLHuy - slHuyCu;
 
-                    // Cập nhật thông tin hàng hủy
-                    string updateQuery = "UPDATE HangHuy SET MaSP = @MaSP, MaCTNK = @MaCTNK, SLHuy = @SLHuy, NgayHuy = @NgayHuy, LyDoHuy = @LyDoHuy WHERE MaHangHuy = @MaHangHuy";
-                    SqlCommand updateCmd = new SqlCommand(updateQuery, connection);
-                    updateCmd.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
-                    updateCmd.Parameters.AddWithValue("@MaSP", hangHuy.MaSP);
-                    updateCmd.Parameters.AddWithValue("@MaCTNK", hangHuy.MaCTNK);
-                    updateCmd.Parameters.AddWithValue("@SLHuy", hangHuy.SLHuy);
-                    updateCmd.Parameters.AddWithValue("@NgayHuy", hangHuy.NgayHuy);
-                    updateCmd.Parameters.AddWithValue("@LyDoHuy", hangHuy.LyDoHuy);
+                    // Bước 2: Cập nhật bản ghi trong HangHuy
+                    string updateQuery = "UPDATE HangHuy SET SLHuy = @SLHuy, NgayHuy = @NgayHuy, LyDoHuy = @LyDoHuy WHERE MaHangHuy = @MaHangHuy";
+                    using (SqlCommand updateCmd = new SqlCommand(updateQuery, conn, transaction))
+                    {
+                        updateCmd.Parameters.AddWithValue("@SLHuy", hangHuy.SLHuy);
+                        updateCmd.Parameters.AddWithValue("@NgayHuy", hangHuy.NgayHuy);
+                        updateCmd.Parameters.AddWithValue("@LyDoHuy", hangHuy.LyDoHuy);
+                        updateCmd.Parameters.AddWithValue("@MaHangHuy", hangHuy.MaHangHuy);
+                        updateCmd.ExecuteNonQuery();
+                    }
 
-                    return updateCmd.ExecuteNonQuery() > 0;
+                    // Bước 3: Cập nhật tồn kho theo chênh lệch
+                    string queryUpdateTK = "UPDATE TonKhoTheoLo SET SoLuongTon = SoLuongTon - @ChenhLech WHERE MaCTNK = @MaCTNK";
+                    using (SqlCommand cmdUpdateTK = new SqlCommand(queryUpdateTK, conn, transaction))
+                    {
+                        cmdUpdateTK.Parameters.AddWithValue("@ChenhLech", chenhLech);
+                        cmdUpdateTK.Parameters.AddWithValue("@MaCTNK", hangHuy.MaCTNK);
+                        cmdUpdateTK.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return true;
                 }
-            }
-            catch (SqlException ex)
-            {
-                // Log hoặc thông báo lỗi SQL
-                Console.WriteLine($"Lỗi SQL khi sửa hàng hủy: {ex.Message}");
-                return false;
-            }
-            catch (Exception ex)
-            {
-                // Log hoặc thông báo lỗi chung
-                Console.WriteLine($"Lỗi khi sửa hàng hủy: {ex.Message}");
-                return false;
+                catch (Exception)
+                {
+                    transaction.Rollback();
+                    throw;
+                }
             }
         }
 
-        // Xóa hàng hủy
         public static bool XoaHangHuy(string maHangHuy)
         {
-            try
+            using (SqlConnection conn = ConnectDatabase.GetConnection())
             {
-                using (SqlConnection connection = ConnectDatabase.GetConnection())
+                if (conn == null) throw new Exception("Không thể kết nối đến cơ sở dữ liệu.");
+
+                SqlTransaction transaction = conn.BeginTransaction();
+                try
                 {
-                    if (connection == null) return false;
-
-                    // Lấy số lượng và mã sản phẩm trước khi xóa
-                    string selectQuery = "SELECT MaSP, SLHuy FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
-                    SqlCommand selectCmd = new SqlCommand(selectQuery, connection);
-                    selectCmd.Parameters.AddWithValue("@MaHangHuy", maHangHuy);
-
-                    SqlDataReader reader = selectCmd.ExecuteReader();
-                    if (!reader.Read()) return false;
-
-                    string maSP = reader["MaSP"].ToString();
-                    int slHuy = int.Parse(reader["SLHuy"].ToString());
-                    reader.Close();
-
-                    // Xóa bản ghi
-                    string deleteQuery = "DELETE FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
-                    SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
-                    deleteCmd.Parameters.AddWithValue("@MaHangHuy", maHangHuy);
-
-                    if (deleteCmd.ExecuteNonQuery() > 0)
+                    // Bước 1: Lấy thông tin cần thiết trước khi xóa
+                    int slHuy = 0;
+                    string maCTNK = "";
+                    string selectQuery = "SELECT SLHuy, MaCTNK FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
+                    using (SqlCommand selectCmd = new SqlCommand(selectQuery, conn, transaction))
                     {
-                        return CapNhatSoLuongSanPham(maSP, slHuy); // Cộng lại số lượng
+                        selectCmd.Parameters.AddWithValue("@MaHangHuy", maHangHuy);
+                        using (SqlDataReader reader = selectCmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                slHuy = (int)reader["SLHuy"];
+                                maCTNK = reader["MaCTNK"].ToString();
+                            }
+                        } // reader sẽ tự đóng ở đây
                     }
-                    return false;
+
+                    if (string.IsNullOrEmpty(maCTNK)) return false; // Không tìm thấy bản ghi để xóa
+
+                    // Bước 2: Xóa bản ghi trong HangHuy
+                    string queryDelete = "DELETE FROM HangHuy WHERE MaHangHuy = @MaHangHuy";
+                    using (SqlCommand cmdDelete = new SqlCommand(queryDelete, conn, transaction))
+                    {
+                        cmdDelete.Parameters.AddWithValue("@MaHangHuy", maHangHuy);
+                        cmdDelete.ExecuteNonQuery();
+                    }
+
+                    // Bước 3: Cộng trả lại số lượng đã hủy vào kho
+                    string queryUpdate = "UPDATE TonKhoTheoLo SET SoLuongTon = SoLuongTon + @SoLuongHuy WHERE MaCTNK = @MaCTNK";
+                    using (SqlCommand cmdUpdate = new SqlCommand(queryUpdate, conn, transaction))
+                    {
+                        cmdUpdate.Parameters.AddWithValue("@SoLuongHuy", slHuy);
+                        cmdUpdate.Parameters.AddWithValue("@MaCTNK", maCTNK);
+                        cmdUpdate.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return true;
                 }
-            }
-            catch (SqlException ex)
-            {
-                // Log hoặc thông báo lỗi SQL
-                Console.WriteLine($"Lỗi SQL khi xóa hàng hủy: {ex.Message}");
-                return false;
-            }
-            catch (Exception ex)
-            {
-                // Log hoặc thông báo lỗi chung
-                Console.WriteLine($"Lỗi khi xóa hàng hủy: {ex.Message}");
-                return false;
+                catch (Exception)
+                {
+                    transaction.Rollback();
+                    throw;
+                }
             }
         }
 

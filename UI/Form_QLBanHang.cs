@@ -22,7 +22,7 @@ namespace BTL_Nhom7_CNPM
         private HoaDon hoaDon; // Đối tượng chứa thông tin hóa đơn
         private List<ChiTietHoaDon> chiTietHoaDonList; // Danh sách chi tiết hóa đơn
         private List<SanPham> sanPhamList; // Danh sách sản phẩm để tìm kiếm
-
+        private Dictionary<string, DonThuoc> cacDonThuocDaNhap = new Dictionary<string, DonThuoc>();
         public Form_QLBanHang()
         {
             InitializeComponent();
@@ -92,189 +92,313 @@ namespace BTL_Nhom7_CNPM
         {
             if (string.IsNullOrEmpty(maHD))
             {
-                MessageBox.Show("Tạo hóa đơn trước khi thêm sản phẩm!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng tạo hóa đơn trước!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (e.RowIndex >= 0)  // Kiểm tra nếu là hàng hợp lệ
+            if (e.RowIndex < 0 || e.Button != MouseButtons.Right) return;
+
+            var sanPhamDuocChon = dgv_sanpham.Rows[e.RowIndex].DataBoundItem as SanPham;
+            if (sanPhamDuocChon == null) return;
+
+            bool isKeDon = (sanPhamDuocChon.PhanLoai == "Kê đơn (Rx)");
+            string maDonThuocChoSanPham = null; // Mã đơn thuốc sẽ được gán cho sản phẩm này
+
+            if (isKeDon)
             {
-                if (e.Button == MouseButtons.Right)  // Kiểm tra nếu người dùng nhấn chuột phải
+                // Nếu đã có ít nhất 1 đơn thuốc được nhập cho hóa đơn này
+                if (cacDonThuocDaNhap.Any())
                 {
-                    int rowIndex = e.RowIndex;
-                    string maSP = dgv_sanpham.Rows[rowIndex].Cells["MaSP"].Value.ToString();
-                    string tenSP = dgv_sanpham.Rows[rowIndex].Cells["TenSP"].Value.ToString();
-                    decimal giaBan = Convert.ToDecimal(dgv_sanpham.Rows[rowIndex].Cells["GiaBan"].Value);
-                    int soLuongTon = Convert.ToInt32(dgv_sanpham.Rows[rowIndex].Cells["SoLuongTonKho"].Value);
+                    var luaChon = MessageBox.Show(
+                        "Sản phẩm này thuộc về đơn thuốc đã nhập trước đó?\n\n- Nhấn 'Yes' để dùng lại đơn đã có.\n- Nhấn 'No' để nhập một đơn thuốc mới.",
+                        "Chọn Đơn Thuốc",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
 
-                    // Mở hộp thoại nhập số lượng bán cho sản phẩm
-                    string input = Microsoft.VisualBasic.Interaction.InputBox(
-                        $"Nhập số lượng bán cho: {tenSP}",
-                        "Nhập Số Lượng",
-                        "1"
-                    );
-
-                    if (int.TryParse(input, out int soLuong) && soLuong > 0 && soLuong <= soLuongTon)
+                    if (luaChon == DialogResult.Yes)
                     {
-                        // Kiểm tra nếu sản phẩm đã tồn tại trong danh sách chi tiết hóa đơn
-                        var existingProduct = chiTietHoaDonList.FirstOrDefault(ct => ct.MaSP == maSP);
-                        if (existingProduct != null)
+                        // Mở form phụ để người dùng chọn từ các đơn đã nhập
+                        using (Form_ChonDonThuoc formChon = new Form_ChonDonThuoc(cacDonThuocDaNhap))
                         {
-                            // Cập nhật số lượng bán và thành tiền cho sản phẩm đã có trong chi tiết hóa đơn
-                            existingProduct.SLBan += soLuong;
-                            existingProduct.ThanhTien = existingProduct.SLBan * giaBan;
+                            if (formChon.ShowDialog() == DialogResult.OK)
+                            {
+                                maDonThuocChoSanPham = formChon.MaDonThuocDaChon;
+                            }
+                            else return; // Người dùng hủy chọn
+                        }
+                    }
+                    else // Người dùng chọn 'No', muốn nhập đơn mới
+                    {
+                        maDonThuocChoSanPham = NhapDonThuocMoi();
+                        if (maDonThuocChoSanPham == null) return; // Người dùng hủy nhập
+                    }
+                }
+                else // Đây là thuốc kê đơn ĐẦU TIÊN được thêm vào
+                {
+                    maDonThuocChoSanPham = NhapDonThuocMoi();
+                    if (maDonThuocChoSanPham == null) return; // Người dùng hủy nhập
+                }
+            }
+
+            // Mở form chọn lô và thêm vào giỏ hàng với mã đơn thuốc tương ứng
+            ThemSanPhamVaoGioHang(sanPhamDuocChon, maDonThuocChoSanPham);
+        }
+
+        // Hàm phụ để gọi Form_NhapDonThuoc và trả về mã đơn
+        private string NhapDonThuocMoi()
+        {
+            using (Form_NhapDonThuoc formDonThuoc = new Form_NhapDonThuoc())
+            {
+                if (formDonThuoc.ShowDialog() == DialogResult.OK)
+                {
+                    DonThuoc donThuocMoi = formDonThuoc.ThongTinDonThuoc;
+                    // Thêm đơn thuốc mới vào Dictionary để quản lý
+                    if (!cacDonThuocDaNhap.ContainsKey(donThuocMoi.MaDonThuoc))
+                    {
+                        cacDonThuocDaNhap.Add(donThuocMoi.MaDonThuoc, donThuocMoi);
+                    }
+                    return donThuocMoi.MaDonThuoc;
+                }
+            }
+            return null; // Trả về null nếu người dùng hủy
+        }
+
+        // Sửa lại hàm này để nhận nguyên đối tượng SanPham
+        private void ThemSanPhamVaoGioHang(SanPham sanPham, string maDonThuoc)
+        {
+            using (Form_ChonLoSanPham formChonLo = new Form_ChonLoSanPham(sanPham.MaSP, sanPham.TenSP))
+            {
+                if (formChonLo.ShowDialog() == DialogResult.OK)
+                {
+                    // ... (Logic thêm/cập nhật giỏ hàng của bạn)
+                    AddOrUpdateChiTiet(formChonLo.MaCTNKDaChon, sanPham.MaSP, sanPham.TenSP, formChonLo.SoLuongBan, sanPham.GiaBan, maDonThuoc);
+                    CapNhatChiTietHoaDonGrid();
+                }
+            }
+        }
+        // Tách helper để thêm/cập nhật dòng trong giỏ hàng
+        private void AddOrUpdateChiTiet(string maCTNK, string maSP, string tenSP, int soLuong, decimal giaBan, string maDonThuoc)
+        {
+            // Tìm sản phẩm trong giỏ hàng có cùng Mã Lô (MaCTNK)
+            var existingItem = chiTietHoaDonList.FirstOrDefault(ct => ct.MaCTNK == maCTNK);
+
+            if (existingItem != null)
+            {
+                // Nếu đã tồn tại, cộng dồn số lượng và cập nhật thành tiền
+                existingItem.SLBan += soLuong;
+                existingItem.ThanhTien = existingItem.SLBan * giaBan;
+            }
+            else
+            {
+                // Nếu chưa tồn tại, thêm một dòng mới vào giỏ hàng
+                chiTietHoaDonList.Add(new ChiTietHoaDon
+                {
+                    MaCTHD = "CTHD" + DateTime.Now.ToString("yyyyMMddHHmmssfff"), // Mã CTHD duy nhất
+                    MaHD = maHD,
+                    MaSP = maSP,
+                    TenSP = tenSP, // Gán tên sản phẩm vào đây để hiển thị
+                    MaCTNK = maCTNK,
+                    SLBan = soLuong,
+                    ThanhTien = soLuong * giaBan,
+                    MaDonThuoc = maDonThuoc // Gán mã đơn thuốc (có thể là null)
+                });
+            }
+        }
+        private void CapNhatChiTietHoaDonGrid()
+        {
+            // 1. Reset DataSource để đảm bảo DataGridView được làm mới hoàn toàn
+            dgv_cthoadon.DataSource = null;
+
+            // 2. Gán trực tiếp danh sách giỏ hàng vào DataSource.
+            if (chiTietHoaDonList != null && chiTietHoaDonList.Any())
+            {
+                dgv_cthoadon.DataSource = chiTietHoaDonList.ToList();
+            }
+
+            // 3. Cài đặt lại tiêu đề và định dạng cho các cột (chỉ thực hiện nếu có dữ liệu)
+            if (dgv_cthoadon.Columns.Count > 0)
+            {
+                // Đặt tiêu đề (HeaderText) cho các cột
+                dgv_cthoadon.Columns["MaSP"].HeaderText = "Mã SP";
+                dgv_cthoadon.Columns["TenSP"].HeaderText = "Tên Sản Phẩm";
+                dgv_cthoadon.Columns["MaCTNK"].HeaderText = "Mã Lô";
+                dgv_cthoadon.Columns["SLBan"].HeaderText = "SL Bán";
+                dgv_cthoadon.Columns["ThanhTien"].HeaderText = "Thành Tiền";
+                dgv_cthoadon.Columns["MaDonThuoc"].HeaderText = "Mã Đơn Thuốc";
+
+                // Định dạng cột tiền tệ để dễ đọc hơn (ví dụ: 100,000)
+                dgv_cthoadon.Columns["ThanhTien"].DefaultCellStyle.Format = "N0";
+                dgv_cthoadon.Columns["ThanhTien"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+                // Ẩn các cột không cần thiết cho người dùng
+                dgv_cthoadon.Columns["MaCTHD"].Visible = false;
+                dgv_cthoadon.Columns["MaHD"].Visible = false;
+
+                // Điều chỉnh độ rộng cột cho phù hợp
+                dgv_cthoadon.Columns["TenSP"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            }
+
+            // 4. Tính toán và cập nhật lại tổng tiền trên hóa đơn
+            decimal tongHD = chiTietHoaDonList.Sum(ct => ct.ThanhTien);
+            txt_TongHD.Text = tongHD.ToString("N0"); // Định dạng số cho dễ đọc
+        }
+
+        // Hàm lưu hóa đơn và chi tiết hóa đơn vào cơ sở dữ liệu
+        private async void btn_luu_Click(object sender, EventArgs e)
+        {
+            // 1. Kiểm tra các điều kiện cơ bản (giữ nguyên như cũ)
+            if (string.IsNullOrEmpty(maHD))
+            {
+                MessageBox.Show("Chưa tạo hóa đơn!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (chiTietHoaDonList.Count == 0)
+            {
+                MessageBox.Show("Chưa có sản phẩm trong hóa đơn!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            // Validate hạn sử dụng (giữ nguyên như cũ)
+            foreach (var ct in chiTietHoaDonList)
+            {
+                var lo = NhapKhoDAO.GetLoByMaCTNK(ct.MaCTNK);
+                if (lo != null && lo.HSD < DateTime.Today)
+                {
+                    MessageBox.Show($"Sản phẩm '{ct.TenSP}' thuộc lô {ct.MaCTNK} đã hết hạn. Vui lòng xóa khỏi hóa đơn.", "Lỗi Hạn Sử Dụng", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+            }
+
+            // 2. Chuẩn bị dữ liệu hóa đơn (KHÔNG LƯU VỘI)
+            HoaDon hd = new HoaDon
+            {
+                MaHD = maHD,
+                MaTK = UserSession.MaTK,
+                NgayBan = DateTime.Now,
+                TongHD = chiTietHoaDonList.Sum(ct => ct.ThanhTien),
+                MaKH = cboKhachHang.SelectedValue?.ToString(),
+                PhuongThucThanhToan = cboPhuongThuc.SelectedItem?.ToString()
+            };
+
+            // 3. XỬ LÝ THEO PHƯƠNG THỨC THANH TOÁN
+            if (hd.PhuongThucThanhToan == "Chuyển khoản")
+            {
+                // ---- LUỒNG THANH TOÁN QR ----
+                this.Cursor = Cursors.WaitCursor;
+                try
+                {
+                    // Tạo mã QR ngay lập tức
+                    byte[] qrImageBytes = await VietQRApiClient.GenerateQrCodeAsync((long)hd.TongHD, hd.MaHD);
+
+                    using (Form_HienThiQR formQR = new Form_HienThiQR())
+                    {
+                        formQR.SetQrImage(qrImageBytes);
+                        this.Cursor = Cursors.Default; // Trả lại con trỏ bình thường khi form QR hiện lên
+
+                        // Hiển thị form QR và chờ nhân viên xác nhận
+                        if (formQR.ShowDialog() == DialogResult.OK)
+                        {
+                            // Nếu nhân viên xác nhận đã thanh toán, BẮT ĐẦU LƯU GIAO DỊCH
+                            HoanTatGiaoDich(hd);
                         }
                         else
                         {
-                            // Tạo chi tiết hóa đơn mới cho sản phẩm chưa có trong danh sách
-                            var chiTiet = new ChiTietHoaDon
-                            {
-                                MaCTHD = "CTHD" + DateTime.Now.ToString("yyyyMMddHHmmss"),
-                                MaHD = maHD,
-                                MaSP = maSP,
-                                SLBan = soLuong,
-                                ThanhTien = soLuong * giaBan
-                            };
-
-                            chiTietHoaDonList.Add(chiTiet);
+                            // Nếu nhân viên nhấn Hủy, không làm gì cả.
+                            // Giao dịch không được lưu, form bán hàng giữ nguyên trạng thái.
+                            MessageBox.Show("Giao dịch chuyển khoản đã được hủy.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
-
-                        // Cập nhật DataGridView chi tiết hóa đơn
-                        CapNhatChiTietHoaDonGrid();
-
-                        // Cập nhật tổng tiền hóa đơn
-                        decimal tongHD = chiTietHoaDonList.Sum(ct => ct.ThanhTien);
-                        txt_TongHD.Text = tongHD.ToString();
                     }
-                    else
-                    {
-                        MessageBox.Show("Vui lòng nhập số lượng hợp lệ.");
-                    }
+                }
+                catch (Exception qrEx)
+                {
+                    MessageBox.Show("Lỗi khi tạo mã QR: " + qrEx.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    this.Cursor = Cursors.Default; // Đảm bảo con trỏ luôn trở lại bình thường
                 }
             }
             else
             {
-                MessageBox.Show("Không có dòng hợp lệ được chọn.");
+                // ---- LUỒNG THANH TOÁN TIỀN MẶT hoặc phương thức khác ----
+                // Với tiền mặt, ta hoàn tất giao dịch ngay lập tức
+                HoanTatGiaoDich(hd);
             }
         }
-
-
-        // Cập nhật DataGridView chi tiết hóa đơn
-        private void CapNhatChiTietHoaDonGrid()
+        private void btn_huy_Click(object sender, EventArgs e)
         {
-            dgv_cthoadon.DataSource = null;
-            dgv_cthoadon.DataSource = chiTietHoaDonList;
-
-            // Cập nhật tiêu đề cột
-            dgv_cthoadon.Columns["MaCTHD"].HeaderText = "Mã CTHD";
-            dgv_cthoadon.Columns["MaSP"].HeaderText = "Mã sản phẩm";
-            dgv_cthoadon.Columns["SLBan"].HeaderText = "Số lượng bán";
-            dgv_cthoadon.Columns["ThanhTien"].HeaderText = "Thành tiền";
-            dgv_cthoadon.Columns["MaHD"].HeaderText = "Mã hoá đơn";
-            // Cập nhật tổng tiền hóa đơn
-            decimal tongHD = chiTietHoaDonList.Sum(ct => ct.ThanhTien);
-            txt_TongHD.Text = tongHD.ToString();
+            var confirmResult = MessageBox.Show("Bạn có chắc chắn muốn hủy hóa đơn này?",
+                                           "Xác nhận hủy",
+                                           MessageBoxButtons.YesNo,
+                                           MessageBoxIcon.Question);
+            if (confirmResult == DialogResult.Yes)
+            {
+                ResetForm();
+            }
         }
-
-
-        // Hàm lưu hóa đơn và chi tiết hóa đơn vào cơ sở dữ liệu
-        private void btn_luu_Click(object sender, EventArgs e)
+        private void HoanTatGiaoDich(HoaDon hd)
         {
             try
             {
-                // Kiểm tra có chi tiết hóa đơn không
-                if (!chiTietHoaDonList.Any())
+                // 1. Bắt đầu lưu vào CSDL
+                BanHangDAO.LuuHoaDon(hd);
+
+                foreach (var ct in chiTietHoaDonList)
                 {
-                    MessageBox.Show("Hóa đơn chưa có sản phẩm nào. Vui lòng thêm sản phẩm trước khi lưu.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    BanHangDAO.LuuChiTietHoaDon(ct);
+                    BanHangDAO.CapNhatSoLuongTonKhoTheoLo(ct.MaCTNK, ct.SLBan);
                 }
 
-                // Lưu hóa đơn vào bảng HoaDon
-                hoaDon = new HoaDon
-                {
-                    MaHD = maHD,
-                    MaTK = UserSession.MaTK,
-                    NgayBan = dtp_NgayBan.Value,
-                    TongHD = Convert.ToDecimal(txt_TongHD.Text)
-                };
-                BanHangDAO.LuuHoaDon(hoaDon);
+                MessageBox.Show("Lưu hóa đơn thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Lưu chi tiết hóa đơn vào bảng ChiTietHoaDon và cập nhật tồn kho
-                foreach (var chiTiet in chiTietHoaDonList)
-                {
-                    BanHangDAO.LuuChiTietHoaDon(chiTiet);
-
-                    // Cập nhật số lượng tồn kho của sản phẩm
-                    BanHangDAO.CapNhatSoLuongTonKho(chiTiet.MaSP, chiTiet.SLBan);
-                }
-
-                // Thông báo lưu thành công
-                MessageBox.Show("Hóa đơn đã được lưu thành công!");
-
-
-                // In hóa đơn nếu cần
-                var confirmResult = MessageBox.Show("Bạn có muốn in ra hoá đơn không ?", "Xác nhận nhập lại", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirmResult == DialogResult.Yes)
+                // 2. Hỏi in hóa đơn
+                var confirmPrint = MessageBox.Show("Bạn có muốn in hóa đơn ra file Excel không?", "Xác nhận in", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (confirmPrint == DialogResult.Yes)
                 {
                     InHoaDonRaExcel();
                 }
 
-                // Xoá các trường dữ liệu và làm mới DataGridView
-                
+                // 3. Dọn dẹp và chuẩn bị cho hóa đơn tiếp theo
                 ResetForm();
-                btn_taohd.Enabled = Enabled;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi khi lưu hóa đơn: {ex.Message}");
+                MessageBox.Show("Có lỗi xảy ra trong quá trình hoàn tất giao dịch: " + ex.Message, "Lỗi Hệ Thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-
-        // Hàm hủy thao tác
-        private void btn_huy_Click(object sender, EventArgs e)
-        {
-            ResetForm();
-            LoadSanPham();
-            btn_taohd.Enabled = Enabled;
-           
-            dgv_cthoadon.AllowUserToResizeRows = false;
-            dgv_sanpham.AllowUserToResizeRows = false;
-
-        }
-
-        // Reset form sau khi lưu hoặc hủy
         private void ResetForm()
         {
             // Xóa các trường nhập liệu
             txt_MaHD.Clear();
             txt_NguoiBan.Clear();
             txt_TongHD.Clear();
+            // Nên reset cả các combobox nếu có
+            // cboKhachHang.SelectedIndex = -1;
+            // cboPhuongThuc.SelectedIndex = -1;
 
-            // Làm trống danh sách chi tiết hóa đơn
+            // Làm trống giỏ hàng và DataGridView
             chiTietHoaDonList.Clear();
             dgv_cthoadon.DataSource = null;
 
-            // Xóa mã hóa đơn cũ
+            // Xóa bộ nhớ đệm đơn thuốc
+            cacDonThuocDaNhap.Clear();
+
+            // Reset mã hóa đơn
             maHD = string.Empty;
 
-            // Vô hiệu hóa các nút và trường liên quan
+            // Cập nhật trạng thái các nút điều khiển
+            btn_taohd.Enabled = true; // Kích hoạt lại nút tạo hóa đơn
             btn_huy.Enabled = false;
             btn_luu.Enabled = false;
-            txt_TongHD.Enabled = false;
+
+            // Vô hiệu hóa các trường không cho phép nhập trực tiếp
             txt_MaHD.Enabled = false;
             txt_NguoiBan.Enabled = false;
+            txt_TongHD.Enabled = false;
+            dtp_NgayBan.Enabled = false;
 
-            // Load lại danh sách sản phẩm
-            LoadSanPham();
-            txt_MaHD.Clear();
-            txt_NguoiBan.Clear();
-            txt_TongHD.Clear();
-            chiTietHoaDonList.Clear();
-            dgv_cthoadon.DataSource = null;
 
             LoadSanPham();
         }
-
         // In hóa đơn ra file Excel
         private void InHoaDonRaExcel()
         {

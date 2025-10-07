@@ -38,6 +38,8 @@
             this.txt_giaban = new System.Windows.Forms.TextBox();
             this.txt_tonkho = new System.Windows.Forms.TextBox();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.cboPhanLoai = new System.Windows.Forms.ComboBox();
+            this.label5 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.btn_them = new System.Windows.Forms.Button();
             this.btn_huy = new System.Windows.Forms.Button();
@@ -45,6 +47,8 @@
             this.btn_nhaplai = new System.Windows.Forms.Button();
             this.btn_luu = new System.Windows.Forms.Button();
             this.btn_sua = new System.Windows.Forms.Button();
+            this.label6 = new System.Windows.Forms.Label();
+            this.cboDonViTinh = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_sanpham)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -79,7 +83,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(21, 133);
+            this.label2.Location = new System.Drawing.Point(21, 118);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(110, 20);
             this.label2.TabIndex = 4;
@@ -88,7 +92,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(21, 206);
+            this.label3.Location = new System.Drawing.Point(21, 267);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(65, 20);
             this.label3.TabIndex = 5;
@@ -97,7 +101,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(21, 277);
+            this.label4.Location = new System.Drawing.Point(21, 313);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(86, 20);
             this.label4.TabIndex = 6;
@@ -105,27 +109,31 @@
             // 
             // txt_tenSP
             // 
-            this.txt_tenSP.Location = new System.Drawing.Point(134, 130);
+            this.txt_tenSP.Location = new System.Drawing.Point(137, 115);
             this.txt_tenSP.Name = "txt_tenSP";
             this.txt_tenSP.Size = new System.Drawing.Size(263, 26);
             this.txt_tenSP.TabIndex = 8;
             // 
             // txt_giaban
             // 
-            this.txt_giaban.Location = new System.Drawing.Point(134, 203);
+            this.txt_giaban.Location = new System.Drawing.Point(134, 261);
             this.txt_giaban.Name = "txt_giaban";
             this.txt_giaban.Size = new System.Drawing.Size(263, 26);
             this.txt_giaban.TabIndex = 9;
             // 
             // txt_tonkho
             // 
-            this.txt_tonkho.Location = new System.Drawing.Point(134, 274);
+            this.txt_tonkho.Location = new System.Drawing.Point(134, 307);
             this.txt_tonkho.Name = "txt_tonkho";
             this.txt_tonkho.Size = new System.Drawing.Size(263, 26);
             this.txt_tonkho.TabIndex = 10;
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.cboDonViTinh);
+            this.groupBox1.Controls.Add(this.label6);
+            this.groupBox1.Controls.Add(this.cboPhanLoai);
+            this.groupBox1.Controls.Add(this.label5);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Controls.Add(this.txt_maSP);
             this.groupBox1.Controls.Add(this.txt_tonkho);
@@ -140,6 +148,27 @@
             this.groupBox1.TabIndex = 21;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Thông tin";
+            // 
+            // cboPhanLoai
+            // 
+            this.cboPhanLoai.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboPhanLoai.FormattingEnabled = true;
+            this.cboPhanLoai.Items.AddRange(new object[] {
+            "Không kê đơn (OTC)",
+            "Kê đơn (Rx)"});
+            this.cboPhanLoai.Location = new System.Drawing.Point(134, 169);
+            this.cboPhanLoai.Name = "cboPhanLoai";
+            this.cboPhanLoai.Size = new System.Drawing.Size(263, 28);
+            this.cboPhanLoai.TabIndex = 12;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(21, 171);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(74, 20);
+            this.label5.TabIndex = 11;
+            this.label5.Text = "Phân loại";
             // 
             // groupBox2
             // 
@@ -228,6 +257,28 @@
             this.btn_sua.UseVisualStyleBackColor = true;
             this.btn_sua.Click += new System.EventHandler(this.btn_sua_Click);
             // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(21, 221);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(83, 20);
+            this.label6.TabIndex = 13;
+            this.label6.Text = "Đơn vị tính";
+            // 
+            // cboDonViTinh
+            // 
+            this.cboDonViTinh.FormattingEnabled = true;
+            this.cboDonViTinh.Items.AddRange(new object[] {
+            "Hộp ",
+            "Vỉ",
+            "Tuýp"});
+            this.cboDonViTinh.Location = new System.Drawing.Point(134, 213);
+            this.cboDonViTinh.Name = "cboDonViTinh";
+            this.cboDonViTinh.Size = new System.Drawing.Size(263, 28);
+            this.cboDonViTinh.TabIndex = 14;
+            this.cboDonViTinh.Text = "Hộp";
+            // 
             // Form_QLSanPham
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -266,5 +317,9 @@
         private System.Windows.Forms.Button btn_nhaplai;
         private System.Windows.Forms.Button btn_luu;
         private System.Windows.Forms.Button btn_sua;
+        private System.Windows.Forms.ComboBox cboPhanLoai;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.ComboBox cboDonViTinh;
+        private System.Windows.Forms.Label label6;
     }
 }

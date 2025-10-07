@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace BTL_Nhom7_CNPM.Model
 {
-    internal class NhapKho
+    public class NhapKho
     {
         public string MaCTNK { get; set; }
         public string MaNCC { get; set; }

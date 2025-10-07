@@ -1,17 +1,25 @@
 ﻿using BTL_Nhom7_CNPM.DatabaseConnect;
 using BTL_Nhom7_CNPM.Model;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
-using System.Windows.Forms;
-using System;
+using System.Diagnostics;
+using System.Text;
+using System.Threading;
 
 namespace BTL_Nhom7_CNPM.DAO
 {
     internal class NhaCungCapDAO
     {
+        private static void Log(string message)
+        {
+            //Debug.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [TID:{Thread.CurrentThread.ManagedThreadId}] {message}");
+        }
+
         // Kiểm tra mã NCC có tồn tại không
         public static bool IsMaNCCExists(string maNCC)
         {
+            Log($"IsMaNCCExists START MaNCC={maNCC}");
             try
             {
                 using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -21,20 +29,23 @@ namespace BTL_Nhom7_CNPM.DAO
                     {
                         cmd.Parameters.AddWithValue("@MaNCC", maNCC);
                         int count = (int)cmd.ExecuteScalar();
+                        Log($"IsMaNCCExists END MaNCC={maNCC} Count={count}");
                         return count > 0;
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kiểm tra mã NCC: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return false;
+                Log($"IsMaNCCExists ERROR MaNCC={maNCC} Ex={ex}");
+                // Không show MessageBox ở DAO - nhưng giữ nguyên nếu muốn
+                throw;
             }
         }
 
         // Thêm NCC
         public static void SaveNCC(NhaCungCap ncc)
         {
+            Log($"SaveNCC START MaNCC={ncc?.MaNCC}");
             try
             {
                 using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -42,23 +53,26 @@ namespace BTL_Nhom7_CNPM.DAO
                     string query = "INSERT INTO NhaCungCap (MaNCC, TenNCC, SDTNCC, EmailNCC) VALUES (@MaNCC, @TenNCC, @SDTNCC, @EmailNCC)";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@MaNCC", ncc.MaNCC);
-                        cmd.Parameters.AddWithValue("@TenNCC", ncc.TenNCC);
-                        cmd.Parameters.AddWithValue("@SDTNCC", ncc.SDTNCC);
-                        cmd.Parameters.AddWithValue("@EmailNCC", ncc.EmailNCC);
-                        cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@MaNCC", ncc.MaNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TenNCC", ncc.TenNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@SDTNCC", ncc.SDTNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@EmailNCC", ncc.EmailNCC ?? (object)DBNull.Value);
+                        int rows = cmd.ExecuteNonQuery();
+                        Log($"SaveNCC END MaNCC={ncc.MaNCC} RowsAffected={rows}");
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi thêm Nhà Cung Cấp: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Log($"SaveNCC ERROR MaNCC={ncc?.MaNCC} Ex={ex}");
+                throw;
             }
         }
 
         // Sửa NCC
         public static void UpdateNCC(NhaCungCap ncc)
         {
+            Log($"UpdateNCC START MaNCC={ncc?.MaNCC}");
             try
             {
                 using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -66,24 +80,26 @@ namespace BTL_Nhom7_CNPM.DAO
                     string query = "UPDATE NhaCungCap SET TenNCC = @TenNCC, SDTNCC = @SDTNCC, EmailNCC = @EmailNCC WHERE MaNCC = @MaNCC";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        cmd.Parameters.AddWithValue("@MaNCC", ncc.MaNCC);
-                        cmd.Parameters.AddWithValue("@TenNCC", ncc.TenNCC);
-                        cmd.Parameters.AddWithValue("@SDTNCC", ncc.SDTNCC);
-                        cmd.Parameters.AddWithValue("@EmailNCC", ncc.EmailNCC);
-                        cmd.ExecuteNonQuery();
+                        cmd.Parameters.AddWithValue("@MaNCC", ncc.MaNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@TenNCC", ncc.TenNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@SDTNCC", ncc.SDTNCC ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@EmailNCC", ncc.EmailNCC ?? (object)DBNull.Value);
+                        int rows = cmd.ExecuteNonQuery();
+                        Log($"UpdateNCC END MaNCC={ncc.MaNCC} RowsAffected={rows}");
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi sửa Nhà Cung Cấp: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Log($"UpdateNCC ERROR MaNCC={ncc?.MaNCC} Ex={ex}");
+                throw;
             }
         }
 
         // Xóa NCC
-        // Xóa NCC
         public static void DeleteNCC(string maNCC)
         {
+            Log($"DeleteNCC START MaNCC={maNCC}");
             try
             {
                 using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -94,7 +110,7 @@ namespace BTL_Nhom7_CNPM.DAO
                     {
                         checkCmd.Parameters.AddWithValue("@MaNCC", maNCC);
                         int nhapKhoCount = (int)checkCmd.ExecuteScalar();
-
+                        Log($"DeleteNCC: NhapKhoCount={nhapKhoCount} for MaNCC={maNCC}");
                         if (nhapKhoCount > 0)
                         {
                             // Lấy danh sách các mã nhập kho liên quan
@@ -102,55 +118,43 @@ namespace BTL_Nhom7_CNPM.DAO
                             using (SqlCommand getCmd = new SqlCommand(getNhapKhoQuery, conn))
                             {
                                 getCmd.Parameters.AddWithValue("@MaNCC", maNCC);
-                                SqlDataReader reader = getCmd.ExecuteReader();
-                                string nhapKhoList = "";
-                                while (reader.Read())
+                                using (SqlDataReader reader = getCmd.ExecuteReader())
                                 {
-                                    nhapKhoList += reader["MaCTNK"].ToString() + ", ";
+                                    StringBuilder nhapKhoListSb = new StringBuilder();
+                                    while (reader.Read())
+                                    {
+                                        nhapKhoListSb.Append(reader["MaCTNK"].ToString());
+                                        nhapKhoListSb.Append(", ");
+                                    }
+                                    string nhapKhoList = nhapKhoListSb.ToString().TrimEnd(',', ' ');
+                                    Log($"DeleteNCC ABORT: related NhapKho list: {nhapKhoList}");
+                                    throw new InvalidOperationException($"Không thể xóa Nhà Cung Cấp vì có bản ghi nhập kho liên quan: {nhapKhoList}");
                                 }
-                                reader.Close();
-                                // Xóa dấu phẩy thừa ở cuối chuỗi
-                                nhapKhoList = nhapKhoList.TrimEnd(',', ' ');
-
-                                // Thông báo lỗi với các mã nhập kho liên quan
-                                MessageBox.Show($"Không thể xóa Nhà Cung Cấp này vì có bản ghi nhập kho liên quan (Mã Nhập Kho: {nhapKhoList}).",
-                                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                return;
                             }
                         }
                     }
 
-            
-                    
-
-                    // Nếu không có bản ghi nào liên quan trong ChiTietNhapKho hoặc HangHuy, thực hiện xóa NCC
+                    // Nếu không có bản ghi liên quan, thực hiện xóa NCC
                     string query = "DELETE FROM NhaCungCap WHERE MaNCC = @MaNCC";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-              
                         cmd.Parameters.AddWithValue("@MaNCC", maNCC);
                         int rowsAffected = cmd.ExecuteNonQuery();
-                        if (rowsAffected > 0)
-                        {
-                            MessageBox.Show("Xóa Nhà Cung Cấp thành công.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show("Không tìm thấy Nhà Cung Cấp để xóa.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        }
+                        Log($"DeleteNCC END MaNCC={maNCC} RowsAffected={rowsAffected}");
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi xóa Nhà Cung Cấp: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Log($"DeleteNCC ERROR MaNCC={maNCC} Ex={ex}");
+                throw;
             }
         }
-
 
         // Lấy danh sách NCC
         public static List<NhaCungCap> GetNCCList()
         {
+            Log("GetNCCList START");
             List<NhaCungCap> listNCC = new List<NhaCungCap>();
             try
             {
@@ -159,30 +163,35 @@ namespace BTL_Nhom7_CNPM.DAO
                     string query = "SELECT * FROM NhaCungCap";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        SqlDataReader reader = cmd.ExecuteReader();
-                        while (reader.Read())
+                        using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            NhaCungCap ncc = new NhaCungCap
+                            while (reader.Read())
                             {
-                                MaNCC = reader["MaNCC"].ToString(),
-                                TenNCC = reader["TenNCC"].ToString(),
-                                SDTNCC = reader["SDTNCC"].ToString(),
-                                EmailNCC = reader["EmailNCC"].ToString()
-                            };
-                            listNCC.Add(ncc);
+                                NhaCungCap ncc = new NhaCungCap
+                                {
+                                    MaNCC = reader["MaNCC"]?.ToString(),
+                                    TenNCC = reader["TenNCC"]?.ToString(),
+                                    SDTNCC = reader["SDTNCC"]?.ToString(),
+                                    EmailNCC = reader["EmailNCC"]?.ToString()
+                                };
+                                listNCC.Add(ncc);
+                            }
                         }
                     }
                 }
+                Log($"GetNCCList END Count={listNCC.Count}");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi lấy danh sách Nhà Cung Cấp: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Log($"GetNCCList ERROR Ex={ex}");
+                throw;
             }
             return listNCC;
         }
 
         public static string GetNewMaNCC()
         {
+            Log("GetNewMaNCC START");
             try
             {
                 using (SqlConnection conn = ConnectDatabase.GetConnection())
@@ -193,24 +202,39 @@ namespace BTL_Nhom7_CNPM.DAO
                         var result = cmd.ExecuteScalar();
                         if (result != null)
                         {
-                            // Lấy phần số của mã NCC và tăng thêm 1
                             string maNCC = result.ToString();
-                            int numberPart = int.Parse(maNCC.Substring(3)); // Giả sử mã là "NCC001", "NCC002", ...
-                            return "NCC" + (numberPart + 1).ToString("D3"); // D3 để đảm bảo có 3 chữ số
+                            // tìm phần chữ số cuối cùng (an toàn hơn)
+                            int numberPart = 0;
+                            for (int i = maNCC.Length - 1; i >= 0; i--)
+                            {
+                                if (!char.IsDigit(maNCC[i])) break;
+                            }
+                            // Cách đơn giản: lấy substring từ 3 trở đi nếu format cố định "NCC###"
+                            if (maNCC.Length > 3 && int.TryParse(maNCC.Substring(3), out numberPart))
+                            {
+                                string newMa = "NCC" + (numberPart + 1).ToString("D3");
+                                Log($"GetNewMaNCC END NewMaNCC={newMa}");
+                                return newMa;
+                            }
+                            else
+                            {
+                                Log($"GetNewMaNCC WARNING unexpected format '{maNCC}', return default NCC001");
+                                return "NCC001";
+                            }
                         }
                         else
                         {
-                            return "NCC001"; // Nếu chưa có mã nào, bắt đầu từ NCC001
+                            Log("GetNewMaNCC END no existing, return NCC001");
+                            return "NCC001";
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi khi lấy mã NCC mới: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return null;
+                Log($"GetNewMaNCC ERROR Ex={ex}");
+                throw;
             }
         }
-
     }
 }

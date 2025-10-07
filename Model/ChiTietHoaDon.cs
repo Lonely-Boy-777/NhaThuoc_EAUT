@@ -13,5 +13,8 @@ namespace BTL_Nhom7_CNPM.Model
         public string MaSP { get; set; }
         public int SLBan { get; set; }
         public decimal ThanhTien { get; set; }
+        public string MaCTNK { get; set; }
+        public string MaDonThuoc { get; set; }
+        public string TenSP { get; set; }
     }
 }

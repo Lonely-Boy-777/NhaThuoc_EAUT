@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace BTL_Nhom7_CNPM.Model
 {
-    internal class HangHuy
+    public class HangHuy
     {
         public string MaHangHuy { get; set; }
         

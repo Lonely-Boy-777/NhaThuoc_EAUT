@@ -48,6 +48,10 @@ namespace BTL_Nhom7_CNPM
             this.btn_luu = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.cboKhachHang = new System.Windows.Forms.ComboBox();
+            this.cboPhuongThuc = new System.Windows.Forms.ComboBox();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_sanpham)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgv_cthoadon)).BeginInit();
             this.groupBox1.SuspendLayout();
@@ -77,7 +81,7 @@ namespace BTL_Nhom7_CNPM
             // 
             // txt_TongHD
             // 
-            this.txt_TongHD.Location = new System.Drawing.Point(152, 261);
+            this.txt_TongHD.Location = new System.Drawing.Point(152, 242);
             this.txt_TongHD.Name = "txt_TongHD";
             this.txt_TongHD.Size = new System.Drawing.Size(230, 26);
             this.txt_TongHD.TabIndex = 17;
@@ -85,7 +89,7 @@ namespace BTL_Nhom7_CNPM
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(16, 264);
+            this.label8.Location = new System.Drawing.Point(16, 245);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(107, 20);
             this.label8.TabIndex = 18;
@@ -100,7 +104,7 @@ namespace BTL_Nhom7_CNPM
             // 
             // txt_NguoiBan
             // 
-            this.txt_NguoiBan.Location = new System.Drawing.Point(152, 118);
+            this.txt_NguoiBan.Location = new System.Drawing.Point(152, 96);
             this.txt_NguoiBan.Name = "txt_NguoiBan";
             this.txt_NguoiBan.Size = new System.Drawing.Size(230, 26);
             this.txt_NguoiBan.TabIndex = 20;
@@ -125,7 +129,7 @@ namespace BTL_Nhom7_CNPM
             // label9
             // 
             this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(16, 121);
+            this.label9.Location = new System.Drawing.Point(16, 102);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(81, 20);
             this.label9.TabIndex = 23;
@@ -221,6 +225,10 @@ namespace BTL_Nhom7_CNPM
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.cboKhachHang);
+            this.groupBox2.Controls.Add(this.cboPhuongThuc);
+            this.groupBox2.Controls.Add(this.label3);
+            this.groupBox2.Controls.Add(this.label2);
             this.groupBox2.Controls.Add(this.dtp_NgayBan);
             this.groupBox2.Controls.Add(this.label10);
             this.groupBox2.Controls.Add(this.label9);
@@ -236,6 +244,48 @@ namespace BTL_Nhom7_CNPM
             this.groupBox2.TabIndex = 29;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Thông tin";
+            // 
+            // cboKhachHang
+            // 
+            this.cboKhachHang.FormattingEnabled = true;
+            this.cboKhachHang.Items.AddRange(new object[] {
+            "Khách lẻ",
+            "Khách"});
+            this.cboKhachHang.Location = new System.Drawing.Point(152, 147);
+            this.cboKhachHang.Name = "cboKhachHang";
+            this.cboKhachHang.Size = new System.Drawing.Size(230, 28);
+            this.cboKhachHang.TabIndex = 30;
+            this.cboKhachHang.Text = "Khách lẻ";
+            // 
+            // cboPhuongThuc
+            // 
+            this.cboPhuongThuc.FormattingEnabled = true;
+            this.cboPhuongThuc.Items.AddRange(new object[] {
+            "Tiền mặt",
+            "Chuyển khoản"});
+            this.cboPhuongThuc.Location = new System.Drawing.Point(213, 272);
+            this.cboPhuongThuc.Name = "cboPhuongThuc";
+            this.cboPhuongThuc.Size = new System.Drawing.Size(169, 28);
+            this.cboPhuongThuc.TabIndex = 29;
+            this.cboPhuongThuc.Text = "Tiền mặt";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(16, 281);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(180, 20);
+            this.label3.TabIndex = 28;
+            this.label3.Text = "Phương thức thanh toán";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(16, 155);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(94, 20);
+            this.label2.TabIndex = 26;
+            this.label2.Text = "Khách hàng";
             // 
             // Form_QLBanHang
             // 
@@ -281,5 +331,9 @@ namespace BTL_Nhom7_CNPM
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.GroupBox groupBox2;
+        private ComboBox cboPhuongThuc;
+        private Label label3;
+        private Label label2;
+        private ComboBox cboKhachHang;
     }
 }

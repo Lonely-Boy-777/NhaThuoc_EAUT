@@ -45,6 +45,7 @@
             this.dtp_HSD = new System.Windows.Forms.DateTimePicker();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.btn_import = new System.Windows.Forms.Button();
             this.btn_them = new System.Windows.Forms.Button();
             this.btn_huy = new System.Windows.Forms.Button();
             this.btn_xoa = new System.Windows.Forms.Button();
@@ -58,28 +59,28 @@
             // 
             // txt_MaNCC
             // 
-            this.txt_MaNCC.Location = new System.Drawing.Point(134, 87);
+            this.txt_MaNCC.Location = new System.Drawing.Point(134, 76);
             this.txt_MaNCC.Name = "txt_MaNCC";
             this.txt_MaNCC.Size = new System.Drawing.Size(277, 26);
             this.txt_MaNCC.TabIndex = 33;
             // 
             // txt_MaSP
             // 
-            this.txt_MaSP.Location = new System.Drawing.Point(134, 137);
+            this.txt_MaSP.Location = new System.Drawing.Point(134, 119);
             this.txt_MaSP.Name = "txt_MaSP";
             this.txt_MaSP.Size = new System.Drawing.Size(277, 26);
             this.txt_MaSP.TabIndex = 32;
             // 
             // txt_SoLuong
             // 
-            this.txt_SoLuong.Location = new System.Drawing.Point(134, 188);
+            this.txt_SoLuong.Location = new System.Drawing.Point(134, 168);
             this.txt_SoLuong.Name = "txt_SoLuong";
             this.txt_SoLuong.Size = new System.Drawing.Size(277, 26);
             this.txt_SoLuong.TabIndex = 31;
             // 
             // txt_DonGiaNhap
             // 
-            this.txt_DonGiaNhap.Location = new System.Drawing.Point(134, 242);
+            this.txt_DonGiaNhap.Location = new System.Drawing.Point(134, 213);
             this.txt_DonGiaNhap.Name = "txt_DonGiaNhap";
             this.txt_DonGiaNhap.Size = new System.Drawing.Size(277, 26);
             this.txt_DonGiaNhap.TabIndex = 30;
@@ -87,7 +88,7 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(17, 341);
+            this.label7.Location = new System.Drawing.Point(17, 302);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(44, 20);
             this.label7.TabIndex = 27;
@@ -96,7 +97,7 @@
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(17, 297);
+            this.label6.Location = new System.Drawing.Point(16, 262);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(42, 20);
             this.label6.TabIndex = 26;
@@ -105,7 +106,7 @@
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(17, 245);
+            this.label5.Location = new System.Drawing.Point(16, 216);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(104, 20);
             this.label5.TabIndex = 25;
@@ -114,7 +115,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(17, 191);
+            this.label4.Location = new System.Drawing.Point(17, 168);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(71, 20);
             this.label4.TabIndex = 24;
@@ -123,7 +124,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(17, 140);
+            this.label3.Location = new System.Drawing.Point(16, 119);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(105, 20);
             this.label3.TabIndex = 23;
@@ -132,7 +133,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(17, 90);
+            this.label2.Location = new System.Drawing.Point(17, 76);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(68, 20);
             this.label2.TabIndex = 22;
@@ -143,9 +144,9 @@
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(17, 39);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(76, 20);
+            this.label1.Size = new System.Drawing.Size(53, 20);
             this.label1.TabIndex = 21;
-            this.label1.Text = "Mã CTNK";
+            this.label1.Text = "Mã Lô";
             // 
             // txt_MaCTNK
             // 
@@ -161,14 +162,14 @@
             this.dgv_CTNK.Name = "dgv_CTNK";
             this.dgv_CTNK.RowHeadersWidth = 62;
             this.dgv_CTNK.RowTemplate.Height = 28;
-            this.dgv_CTNK.Size = new System.Drawing.Size(721, 602);
+            this.dgv_CTNK.Size = new System.Drawing.Size(721, 655);
             this.dgv_CTNK.TabIndex = 18;
             this.dgv_CTNK.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgv_CTNK_CellClick);
             // 
             // dtp_NSX
             // 
             this.dtp_NSX.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtp_NSX.Location = new System.Drawing.Point(134, 292);
+            this.dtp_NSX.Location = new System.Drawing.Point(134, 262);
             this.dtp_NSX.Name = "dtp_NSX";
             this.dtp_NSX.Size = new System.Drawing.Size(277, 26);
             this.dtp_NSX.TabIndex = 34;
@@ -176,7 +177,7 @@
             // dtp_HSD
             // 
             this.dtp_HSD.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtp_HSD.Location = new System.Drawing.Point(134, 336);
+            this.dtp_HSD.Location = new System.Drawing.Point(134, 302);
             this.dtp_HSD.Name = "dtp_HSD";
             this.dtp_HSD.Size = new System.Drawing.Size(277, 26);
             this.dtp_HSD.TabIndex = 35;
@@ -199,25 +200,38 @@
             this.groupBox1.Controls.Add(this.label7);
             this.groupBox1.Location = new System.Drawing.Point(35, 27);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(433, 377);
+            this.groupBox1.Size = new System.Drawing.Size(433, 343);
             this.groupBox1.TabIndex = 37;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Thông tin";
             // 
             // groupBox2
             // 
+            this.groupBox2.Controls.Add(this.btn_import);
             this.groupBox2.Controls.Add(this.btn_them);
             this.groupBox2.Controls.Add(this.btn_huy);
             this.groupBox2.Controls.Add(this.btn_xoa);
             this.groupBox2.Controls.Add(this.btn_nhaplai);
             this.groupBox2.Controls.Add(this.btn_luu);
             this.groupBox2.Controls.Add(this.btn_sua);
-            this.groupBox2.Location = new System.Drawing.Point(35, 410);
+            this.groupBox2.Location = new System.Drawing.Point(35, 387);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(450, 219);
+            this.groupBox2.Size = new System.Drawing.Size(450, 295);
             this.groupBox2.TabIndex = 36;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Chức năng";
+            // 
+            // btn_import
+            // 
+            this.btn_import.BackgroundImage = global::BTL_Nhom7_CNPM.Properties.Resources.plus;
+            this.btn_import.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.btn_import.Location = new System.Drawing.Point(134, 217);
+            this.btn_import.Name = "btn_import";
+            this.btn_import.Size = new System.Drawing.Size(192, 58);
+            this.btn_import.TabIndex = 6;
+            this.btn_import.Text = "Import";
+            this.btn_import.UseVisualStyleBackColor = true;
+            this.btn_import.Click += new System.EventHandler(this.btn_import_Click);
             // 
             // btn_them
             // 
@@ -295,7 +309,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1258, 664);
+            this.ClientSize = new System.Drawing.Size(1258, 694);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.dgv_CTNK);
@@ -335,5 +349,6 @@
         private System.Windows.Forms.Button btn_nhaplai;
         private System.Windows.Forms.Button btn_luu;
         private System.Windows.Forms.Button btn_sua;
+        private System.Windows.Forms.Button btn_import;
     }
 }

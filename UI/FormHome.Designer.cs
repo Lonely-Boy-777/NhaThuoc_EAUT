@@ -37,15 +37,19 @@
             this.tool_QLNhapKho = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_QLHangHuy = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_QLHoaDon = new System.Windows.Forms.ToolStripMenuItem();
+            this.quảnLýHSDToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.quảnLýToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_BanHang = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_ThongKe = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_TKDoanhThu = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_TKTonKho = new System.Windows.Forms.ToolStripMenuItem();
+            this.eToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tool_DangXuat = new System.Windows.Forms.ToolStripMenuItem();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.lbl_HoTen = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.báoCáoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.menuStrip1.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -74,7 +78,9 @@
             this.tool_QLSanPham,
             this.tool_QLNhapKho,
             this.tool_QLHangHuy,
-            this.tool_QLHoaDon});
+            this.tool_QLHoaDon,
+            this.quảnLýHSDToolStripMenuItem,
+            this.quảnLýToolStripMenuItem});
             this.tool_QL.Name = "tool_QL";
             this.tool_QL.Size = new System.Drawing.Size(89, 29);
             this.tool_QL.Text = "Quản lý";
@@ -121,6 +127,20 @@
             this.tool_QLHoaDon.Text = "Quản lý hoá đơn";
             this.tool_QLHoaDon.Click += new System.EventHandler(this.tool_QLHoaDon_Click);
             // 
+            // quảnLýHSDToolStripMenuItem
+            // 
+            this.quảnLýHSDToolStripMenuItem.Name = "quảnLýHSDToolStripMenuItem";
+            this.quảnLýHSDToolStripMenuItem.Size = new System.Drawing.Size(286, 34);
+            this.quảnLýHSDToolStripMenuItem.Text = "Quản lý lô hàng";
+            this.quảnLýHSDToolStripMenuItem.Click += new System.EventHandler(this.quảnLýHSDToolStripMenuItem_Click);
+            // 
+            // quảnLýToolStripMenuItem
+            // 
+            this.quảnLýToolStripMenuItem.Name = "quảnLýToolStripMenuItem";
+            this.quảnLýToolStripMenuItem.Size = new System.Drawing.Size(286, 34);
+            this.quảnLýToolStripMenuItem.Text = "Quản lý khách hàng";
+            this.quảnLýToolStripMenuItem.Click += new System.EventHandler(this.quảnLýToolStripMenuItem_Click);
+            // 
             // tool_BanHang
             // 
             this.tool_BanHang.Name = "tool_BanHang";
@@ -132,7 +152,9 @@
             // 
             this.tool_ThongKe.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tool_TKDoanhThu,
-            this.tool_TKTonKho});
+            this.tool_TKTonKho,
+            this.eToolStripMenuItem,
+            this.báoCáoToolStripMenuItem});
             this.tool_ThongKe.Name = "tool_ThongKe";
             this.tool_ThongKe.Size = new System.Drawing.Size(102, 29);
             this.tool_ThongKe.Text = "Thống kê";
@@ -151,6 +173,13 @@
             this.tool_TKTonKho.Size = new System.Drawing.Size(270, 34);
             this.tool_TKTonKho.Text = "Thống kê tồn kho";
             this.tool_TKTonKho.Click += new System.EventHandler(this.tool_TKTonKho_Click);
+            // 
+            // eToolStripMenuItem
+            // 
+            this.eToolStripMenuItem.Name = "eToolStripMenuItem";
+            this.eToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.eToolStripMenuItem.Text = "Truy xuất lô hàng";
+            this.eToolStripMenuItem.Click += new System.EventHandler(this.eToolStripMenuItem_Click);
             // 
             // tool_DangXuat
             // 
@@ -195,6 +224,13 @@
             this.pictureBox1.TabIndex = 3;
             this.pictureBox1.TabStop = false;
             // 
+            // báoCáoToolStripMenuItem
+            // 
+            this.báoCáoToolStripMenuItem.Name = "báoCáoToolStripMenuItem";
+            this.báoCáoToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.báoCáoToolStripMenuItem.Text = "Báo cáo";
+            this.báoCáoToolStripMenuItem.Click += new System.EventHandler(this.báoCáoToolStripMenuItem_Click);
+            // 
             // FormHome
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -231,10 +267,14 @@
         private System.Windows.Forms.ToolStripMenuItem tool_BanHang;
         private System.Windows.Forms.ToolStripMenuItem tool_ThongKe;
         private System.Windows.Forms.ToolStripMenuItem tool_DangXuat;
-        private System.Windows.Forms.ToolStripMenuItem tool_TKDoanhThu;
         private System.Windows.Forms.ToolStripMenuItem tool_TKTonKho;
         private System.Windows.Forms.Label lbl_HoTen;
-        private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.ToolStripMenuItem quảnLýHSDToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem quảnLýToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem tool_TKDoanhThu;
+        private System.Windows.Forms.ToolStripMenuItem eToolStripMenuItem;
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.ToolStripMenuItem báoCáoToolStripMenuItem;
     }
 }

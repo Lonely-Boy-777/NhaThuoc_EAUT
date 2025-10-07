@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
+using System.Collections.Generic;
+using System.Linq;
 using BTL_Nhom7_CNPM.DAO;
 using BTL_Nhom7_CNPM.Model;
 
@@ -9,6 +11,7 @@ namespace BTL_Nhom7_CNPM.UI
     {
         private bool isAdding = false;
         private bool isEditing = false;
+        private List<NhapKho> danhSachNhapKho;
 
         public Form_HangHuy()
         {
@@ -231,6 +234,71 @@ namespace BTL_Nhom7_CNPM.UI
                 txt_LyDoHuy.Text = row.Cells["LyDoHuy"].Value.ToString();
                 dtp_NgayHuy.Value = (DateTime)row.Cells["NgayHuy"].Value;
             }
+        }
+
+        public void AddExpiredProduct(NhapKho nk)
+        {
+            var hangHuy = new HangHuy
+            {
+                MaHangHuy = HangHuyDAO.GenerateNewMaHangHuy(),
+                MaSP = nk.MaSP,
+                MaCTNK = nk.MaCTNK,
+                SLHuy = nk.SLNhap,
+                NgayHuy = DateTime.Now,
+                LyDoHuy = "Hết hạn"
+            };
+            bool ok = HangHuyDAO.ThemHangHuy(hangHuy);
+            if (ok)
+            {
+                MessageBox.Show("Đã chuyển sản phẩm hết hạn sang hàng hủy!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadData();
+            }
+            else
+            {
+                MessageBox.Show("Chuyển sang hàng hủy thất bại!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btn_XoaHangHuy_Click(object sender, EventArgs e)
+        {
+            string maHangHuy = txt_MaHangHuy.Text.Trim();
+            bool ok = HangHuyDAO.XoaHangHuy(maHangHuy);
+            if (ok)
+            {
+                MessageBox.Show("Xóa hàng hủy thành công!");
+                // Gọi lại LoadData ở form quản lý hạn sử dụng nếu cần
+                // Ví dụ: nếu đang mở song song, có thể truyền sự kiện hoặc reload lại
+                // Nếu chỉ dùng 1 form, chỉ cần LoadData lại
+            }
+            else
+            {
+                MessageBox.Show("Xóa hàng hủy thất bại!");
+            }
+        }
+
+        private void XuLyHangHetHan()
+        {
+            DateTime now = DateTime.Now;
+            // Lấy danh sách mã CTNK đã chuyển sang hàng hủy
+            var danhSachHangHuy = HangHuyDAO.LayDanhSachHangHuy();
+            var maCTNKDaHuy = new HashSet<string>(danhSachHangHuy.Select(hh => hh.MaCTNK));
+
+            var hetHanList = danhSachNhapKho.Where(x => x.HSD < now && !maCTNKDaHuy.Contains(x.MaCTNK)).ToList();
+            foreach (var nk in hetHanList)
+            {
+                var hangHuy = new HangHuy
+                {
+                    MaHangHuy = HangHuyDAO.GenerateNewMaHangHuy(),
+                    MaSP = nk.MaSP,
+                    MaCTNK = nk.MaCTNK,
+                    SLHuy = nk.SLNhap,
+                    NgayHuy = now,
+                    LyDoHuy = "Hết hạn"
+                };
+                bool ok = HangHuyDAO.ThemHangHuy(hangHuy);
+                // Không cần xóa NhapKho, chỉ cần LoadData lại
+            }
+            LoadData(); // Refresh lại danh sách
         }
     }
 }

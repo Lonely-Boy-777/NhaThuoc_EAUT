@@ -127,7 +127,27 @@ namespace BTL_Nhom7_CNPM.UI
 
         private void thốngKêToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            OpenFormIfNotExists<Form_TK>();
+            OpenFormIfNotExists<Form_TKDoanhThu>();
+        }
+
+        private void quảnLýHSDToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFormIfNotExists<ForrmHanSuDung>();
+        }
+
+        private void quảnLýToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFormIfNotExists<Form_QLKhachHang>();
+        }
+
+        private void eToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFormIfNotExists<Form_TruyXuatLoHang>();
+        }
+
+        private void báoCáoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+           OpenFormIfNotExists<Form_BaoCao>();
         }
     }
 }

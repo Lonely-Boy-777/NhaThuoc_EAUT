@@ -17,21 +17,36 @@ namespace BTL_Nhom7_CNPM.UI
 
         // Phương thức để tải danh sách sản phẩm từ cơ sở dữ liệu vào DataGridView
         private void LoadSanPham()
-
         {
             txt_giaban.Enabled = false;
             txt_masp.Enabled = false;
             txt_sltonkho.Enabled = false;
-            txt_tensp.Enabled = false;  
+            txt_tensp.Enabled = false;
             SqlConnection connection = null;
             try
             {
-                // Mở kết nối đến cơ sở dữ liệu
                 connection = ConnectDatabase.GetConnection();
                 if (connection == null)
                     return;
 
-                string query = "SELECT MaSP, TenSP, GiaBan, SoLuongTonKho FROM SanPham";
+                // =============================================================================
+                // THAY THẾ CÂU TRUY VẤN CŨ BẰNG CÂU TRUY VẤN MỚI DƯỚI ĐÂY
+                // =============================================================================
+                string query = @"
+            SELECT 
+                sp.MaSP, 
+                sp.TenSP, 
+                sp.GiaBan, 
+                ISNULL(SUM(tktl.SoLuongTon), 0) AS SoLuongTonKho
+            FROM 
+                SanPham sp
+            LEFT JOIN 
+                TonKhoTheoLo tktl ON sp.MaSP = tktl.MaSP
+            GROUP BY 
+                sp.MaSP, sp.TenSP, sp.GiaBan
+            ORDER BY 
+                SoLuongTonKho ASC"; // Sắp xếp để sản phẩm hết hàng lên đầu
+
                 SqlDataAdapter da = new SqlDataAdapter(query, connection);
                 DataTable dt = new DataTable();
                 da.Fill(dt);
@@ -39,7 +54,7 @@ namespace BTL_Nhom7_CNPM.UI
                 // Đưa dữ liệu vào DataGridView
                 dgv_sanpham.DataSource = dt;
 
-                // Sau khi gán dữ liệu, thay đổi tiêu đề cột
+                // Phần code còn lại giữ nguyên
                 dgv_sanpham.Columns["MaSP"].HeaderText = "Mã Sản Phẩm";
                 dgv_sanpham.Columns["TenSP"].HeaderText = "Tên Sản Phẩm";
                 dgv_sanpham.Columns["GiaBan"].HeaderText = "Giá Bán";
@@ -55,7 +70,6 @@ namespace BTL_Nhom7_CNPM.UI
             }
             finally
             {
-                // Đảm bảo kết nối được đóng
                 if (connection != null && connection.State == System.Data.ConnectionState.Open)
                 {
                     ConnectDatabase.CloseConnection(connection);

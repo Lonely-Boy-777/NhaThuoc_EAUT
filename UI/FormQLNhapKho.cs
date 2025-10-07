@@ -1,8 +1,12 @@
-﻿using System;
-using System.Windows.Forms;
-using BTL_Nhom7_CNPM.DAO;
+﻿using BTL_Nhom7_CNPM.DAO;
 using BTL_Nhom7_CNPM.Model;
-
+using OfficeOpenXml; // Thư viện EPPlus
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
 namespace BTL_Nhom7_CNPM.UI
 {
     public partial class FormQLNhapKho : Form
@@ -332,6 +336,120 @@ namespace BTL_Nhom7_CNPM.UI
 
         }
 
-       
+        private void btn_import_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog
+            {
+                Filter = "Excel Files|*.xlsx;*.xls",
+                Title = "Chọn file Excel để import"
+            };
+
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                string filePath = openFileDialog.FileName;
+                var danhSachNhapKho = new List<NhapKho>();
+
+                // --- BƯỚC 1: ĐỌC VÀ CHUYỂN ĐỔI DỮ LIỆU TỪ FILE EXCEL ---
+                try
+                {
+                    using (var package = new ExcelPackage(new FileInfo(filePath)))
+                    {
+                        ExcelWorksheet worksheet = package.Workbook.Worksheets.FirstOrDefault();
+                        if (worksheet == null)
+                        {
+                            MessageBox.Show("File Excel không có sheet nào.", "Lỗi File", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return;
+                        }
+
+                        int rowCount = worksheet.Dimension.Rows;
+                        for (int row = 2; row <= rowCount; row++)
+                        {
+                            // Bỏ qua nếu dòng trống
+                            if (worksheet.Cells[row, 1].Value == null || string.IsNullOrWhiteSpace(worksheet.Cells[row, 1].Value.ToString())) continue;
+
+                            try
+                            {
+                                var nhapKho = new NhapKho
+                                {
+                                    MaNCC = worksheet.Cells[row, 1].Value?.ToString().Trim(),
+                                    MaSP = worksheet.Cells[row, 2].Value?.ToString().Trim(),
+                                    SLNhap = Convert.ToInt32(worksheet.Cells[row, 3].Value),
+                                    DonGiaNhap = Convert.ToDecimal(worksheet.Cells[row, 4].Value),
+                                    NSX = worksheet.Cells[row, 5].Value is double oADateNSX ? DateTime.FromOADate(oADateNSX) : Convert.ToDateTime(worksheet.Cells[row, 5].Value),
+                                    HSD = worksheet.Cells[row, 6].Value is double oADateHSD ? DateTime.FromOADate(oADateHSD) : Convert.ToDateTime(worksheet.Cells[row, 6].Value)
+                                };
+                                danhSachNhapKho.Add(nhapKho);
+                            }
+                            catch (Exception ex)
+                            {
+                                // Ghi log chi tiết về lỗi chuyển đổi dữ liệu tại từng dòng
+                                string logMessage = $"Lỗi đọc dữ liệu dòng {row}: {ex.Message}\nStack Trace: {ex.StackTrace}";
+                                // Ghi ra file hoặc hiển thị (ví dụ)
+                                Console.WriteLine(logMessage);
+                                MessageBox.Show(logMessage, "Lỗi Định Dạng Dữ Liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                return; // Dừng lại ngay khi có lỗi định dạng
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    string logMessage = $"Lỗi nghiêm trọng khi đọc file: {ex.Message}\nStack Trace: {ex.StackTrace}";
+                    Console.WriteLine(logMessage);
+                    MessageBox.Show(logMessage, "Lỗi Import", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // --- BƯỚC 2: XÁC THỰC DỮ LIỆU VỚI DATABASE ---
+                if (!danhSachNhapKho.Any())
+                {
+                    MessageBox.Show("Không tìm thấy dữ liệu hợp lệ nào trong file.", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                var maSPKhongTonTai = NhapKhoDAO.KiemTraSanPhamTonTai(danhSachNhapKho.Select(nk => nk.MaSP).ToList());
+                var maNCChongTonTai = NhapKhoDAO.KiemTraNhaCungCapTonTai(danhSachNhapKho.Select(nk => nk.MaNCC).ToList());
+
+                if (maSPKhongTonTai.Any() || maNCChongTonTai.Any())
+                {
+                    string errorReport = "Dữ liệu không hợp lệ:\n";
+                    if (maSPKhongTonTai.Any()) errorReport += "\nCác Mã Sản Phẩm sau không tồn tại: " + string.Join(", ", maSPKhongTonTai);
+                    if (maNCChongTonTai.Any()) errorReport += "\nCác Mã NCC sau không tồn tại: " + string.Join(", ", maNCChongTonTai);
+                    MessageBox.Show(errorReport, "Lỗi Dữ Liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // --- BƯỚC 3: LƯU DỮ LIỆU VÀO DATABASE ---
+                var result = MessageBox.Show($"Tìm thấy {danhSachNhapKho.Count} bản ghi hợp lệ. Bạn có muốn import không?", "Xác Nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (result == DialogResult.Yes)
+                {
+                    try
+                    {
+                        // Gán mã CTNK duy nhất cho mỗi bản ghi ngay trước khi lưu
+                        foreach (var nk in danhSachNhapKho)
+                        {
+                            nk.MaCTNK = NhapKhoDAO.GenerateMaCTNK();
+                        }
+                        NhapKhoDAO.SaveNhapKhoFromList(danhSachNhapKho);
+                        MessageBox.Show("Import thành công!", "Thành Công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        LoadData();
+                    }
+                    catch (SqlException sqlEx)
+                    {
+                        // Bổ sung log chi tiết cho lỗi SQL
+                        string logMessage = $"SQL Error Number: {sqlEx.Number}\nMessage: {sqlEx.Message}\nStack Trace: {sqlEx.StackTrace}";
+                        Console.WriteLine(logMessage);
+                        MessageBox.Show("Lỗi khi lưu vào cơ sở dữ liệu:\n" + logMessage, "Lỗi SQL", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Bổ sung log chi tiết cho các lỗi khác
+                        string logMessage = $"An unexpected error occurred: {ex.Message}\nStack Trace: {ex.StackTrace}";
+                        Console.WriteLine(logMessage);
+                        MessageBox.Show(logMessage, "Lỗi Không Xác Định", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
     }
 }
